@@ -1,5 +1,5 @@
 import { Polygon, Circle } from "../../Data/shape.js";
-import { zipShift, zipWith, shift } from "../../Utils/arrays.js";
+import { zipShift } from "../../Utils/arrays.js";
 import { draw, ctx } from "../../Globals/init.js";
 import * as Settings from "../../Globals/settings.js";
 import { Vector, rgba, nearlyEqual, minBy } from "../../Utils/math.js";
@@ -36,7 +36,7 @@ export class PolygonHitbox extends Polygon {
         this.normals = [];
         this.cachedDir = 0;
         this.lastUpdate = "None";
-        this.cachedNormals = zipWith(this.vertices, shift(this.vertices), (vertex, nextVertex) => nextVertex.subtract(vertex).perpendicular().normalize());
+        this.cachedNormals = zipShift(this.vertices).map(([vertex, nextVertex]) => nextVertex.subtract(vertex).perpendicular().normalize());
         this.normals = this.cachedNormals.map((n) => n.copy());
         this.cachedCentroid = this.centroid.copy();
         this.aabb = new Aabb(this.radius * 2, this.radius * 2, this.centroid);

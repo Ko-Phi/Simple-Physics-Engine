@@ -142,7 +142,7 @@ function drawLoop(timestamp) {
             Perf.updateMetric("satCheck");
             collisionChecks++;
             if (collision)
-                collisions.push({ ...collision, refA: box, refB: client });
+                collisions.push(collision);
         }
     }
     if (ticks === 0) {

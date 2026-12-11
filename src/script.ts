@@ -238,7 +238,7 @@ function drawLoop(timestamp: number) {
       const collision = box.checkCollision(client)
       Perf.updateMetric("satCheck")
       collisionChecks++
-      if (collision) collisions.push({ ...collision, refA: box, refB: client })
+      if (collision) collisions.push(collision)
     }
   }
 

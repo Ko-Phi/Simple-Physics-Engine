@@ -57,7 +57,7 @@ export class PolygonHitbox extends Polygon implements AHitbox {
     this.normals = []
     this.cachedDir = 0
     this.lastUpdate = "None"
-    this.cachedNormals = zipWith(this.vertices, shift(this.vertices), (vertex, nextVertex) =>
+    this.cachedNormals = zipShift(this.vertices).map(([vertex, nextVertex]) =>
       nextVertex.subtract(vertex).perpendicular().normalize()
     )
     this.normals = this.cachedNormals.map((n) => n.copy())

@@ -75,29 +75,28 @@ export class RigidBody extends Collidable {
                 this.position.y =
                     -Math.sign(this.position.y) * (worldHeight / 2 + this.hitbox.aabb.width / 2);
         }
-        this.applyForces(dt);
+        const nextVel = this.applyForces(dt);
+        const nextOmega = this.applyTorques(dt);
         const divisor = dt / 1000;
-        const friction = this.velocity
+        const friction = nextVel
             .normalize()
-            .scale(-Math.min(Settings.mu * this.mass, (this.mass * this.velocity.getMag()) / divisor));
-        const torque = -Math.sign(this.omega) *
-            Math.min(Settings.mu * this.hitbox.radius * this.mass, (Math.abs(this.omega) * this.inertia) / divisor);
+            .scale(-Math.min(Settings.mu * this.mass, (this.mass * nextVel.getMag()) / divisor));
+        const torque = -Math.sign(nextOmega) *
+            Math.min(Settings.mu * this.hitbox.radius * this.mass, (Math.abs(nextOmega) * this.inertia) / divisor);
         this.forces["friction"] = this instanceof Immovable ? new Vector(0, 0) : friction;
         this.torques["friction"] = this instanceof Immovable ? 0 : torque;
-        this.applyForces(dt);
+        this.velocity = this.applyForces(dt);
+        this.omega = this.applyTorques(dt);
+        this.forces = {};
+        this.torques = {};
         this.position = this.position.add(this.velocity.scale(dt / 1000));
         this.dir += this.omega * (dt / 1000);
     }
-    applyForces(dt) {
-        this.velocity = this.velocity.add(Object.values(this.forces)
-            .reduce((acc, curr) => acc.add(curr), new Vector(0, 0))
-            .scale(dt / (this.mass * 1000)));
-        this.omega +=
-            (Object.values(this.torques).reduce((acc, curr) => acc + curr, 0) * (dt / 1000)) /
-                this.inertia;
-        this.forces = {};
-        this.torques = {};
-    }
+    applyForces = (dt) => this.velocity.add(Object.values(this.forces)
+        .reduce((acc, curr) => acc.add(curr), new Vector(0, 0))
+        .scale(dt / (this.mass * 1000)));
+    applyTorques = (dt) => this.omega +
+        (Object.values(this.torques).reduce((acc, curr) => acc + curr, 0) * (dt / 1000)) / this.inertia;
     draw() {
         ctx.save();
         ctx.translate(this.position.x, this.position.y);
